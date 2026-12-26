@@ -43,7 +43,7 @@ systems.
 
 ## Tested
 
-All tests ran on VME Manager 9.0.2 with an HVM cluster of layout 1.3.
+Tested on VME Manager 9.0.2 (HVM cluster of layout 1.3) and on 9.1.
 
 | System | Script on a VM | Image and a new VM from it |
 |---|---|---|
@@ -54,7 +54,7 @@ All tests ran on VME Manager 9.0.2 with an HVM cluster of layout 1.3.
 | Windows Server 2022 | yes | yes |
 | Windows Server 2025 | yes | yes |
 
-Nothing here has been run on VME 9.1 yet. Results from other versions are welcome as issues.
+Results from other versions are welcome as issues.
 
 ## Licence
 
