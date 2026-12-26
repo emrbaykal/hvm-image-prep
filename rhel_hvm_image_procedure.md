@@ -127,7 +127,7 @@ Library > Virtual Images > the image > Edit:
 - UEFI: on (without it the VM does not boot)
 - Force Guest Customization: off. Import as Image sets it on. With it on, the VME Manager customizes the guest a
   second time through the QEMU guest agent, which a prepared image does not need (the instance ends as failed with "Guest Ready Status Failed",
-  seen on VME Manager 9.0.2)
+  seen on VME Manager 9.0.2 and 9.1)
 
 ## 7. Acceptance test
 

@@ -138,7 +138,7 @@ Library > Virtual Images > the image > Edit:
 - UEFI: on (without it the VM does not boot)
 - Force Guest Customization: off. Import as Image sets it on. With it on, the VME Manager customizes the guest a
   second time through the QEMU guest agent, which a prepared image does not need (Setup stops with "Windows could not complete the installation",
-  seen on VME Manager 9.0.2)
+  seen on VME Manager 9.0.2 and 9.1)
 - Username and Password: empty (the password comes from the Windows Settings, see Prerequisites)
 
 ## 7. Acceptance test
