@@ -52,7 +52,7 @@ All tests ran on VME Manager 9.0.2 with an HVM cluster of layout 1.3.
 | Oracle Linux 8.10, 9.5, 10.3 (standing in for RHEL) | yes | yes |
 | RHEL 9.6 | yes | yes |
 | Windows Server 2022 | yes | yes |
-| Windows Server 2025 | not yet | not yet |
+| Windows Server 2025 | yes | yes |
 
 Nothing here has been run on VME 9.1 yet. Results from other versions are welcome as issues.
 
