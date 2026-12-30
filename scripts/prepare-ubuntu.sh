@@ -2,7 +2,7 @@
 # Prepare an Ubuntu 24.04 or 26.04 template VM for HVM. Install the VM and set the temporary IP first (steps 1 and 2 of
 # the procedure), fill in the setting below, copy this file to your home directory on the VM
 # (not to /tmp, a restart empties it) and run it there:
-#   sudo bash prepare-ubuntu.sh prepare    packages, cloud-init, disk growth, mount options, updates. Then restart the VM
+#   sudo bash prepare-ubuntu.sh prepare    packages, cloud-init, disk growth, mount options, automatic updates off. Then restart the VM
 #   sudo bash prepare-ubuntu.sh check      only the checks, changes nothing
 #   sudo bash prepare-ubuntu.sh seal       checks, then removes the IP, host keys and machine ID (and this file).
 #                                       Then Actions > Stop Server in the VME Manager. Do not start the VM again
@@ -41,7 +41,6 @@ prepare() {
   printf 'apt:\n  preserve_sources_list: true\n' > $C/97-keep-local-repo.cfg
   $APT update
   $APT purge unattended-upgrades
-  $APT upgrade
   $APT install cloud-init curl qemu-guest-agent
   systemctl enable qemu-guest-agent
   systemctl start qemu-guest-agent

@@ -1,7 +1,7 @@
 # Prepare a Windows Server 2022 or 2025 template VM for HVM. Install the VM, the VirtIO tools and the temporary IP first
-# (steps 1 and 2 of the procedure) and copy the .msu file(s) of the cumulative update into C:\Updates. Fill in the
-# setting below, copy this file to C:\ and run it in an elevated PowerShell on the console of the VM:
-#   powershell -ExecutionPolicy Bypass -File C:\prepare-windows.ps1 prepare   recovery partition, update, settings. Then restart
+# (steps 1 and 2 of the procedure). Fill in the setting below, copy this file to C:\ and run it
+# in an elevated PowerShell on the console of the VM:
+#   powershell -ExecutionPolicy Bypass -File C:\prepare-windows.ps1 prepare   recovery partition, settings. Then restart
 #   powershell -ExecutionPolicy Bypass -File C:\prepare-windows.ps1 check     only the checks
 #   powershell -ExecutionPolicy Bypass -File C:\prepare-windows.ps1 seal      checks, removes the IP, runs sysprep.
 #                                       Then Actions > Stop Server in the VME Manager. Do not start the VM again
@@ -9,7 +9,7 @@ param([ValidateSet('prepare', 'check', 'seal')][string]$Step)
 $ManagerFqdn = '<VME_MANAGER_FQDN>'
 
 $ErrorActionPreference = 'Stop'
-$State = 'C:\Windows\Temp\os-prep.json'      # update number and start time of Windows at the prepare run
+$State = 'C:\Windows\Temp\os-prep.json'      # start time of Windows at the prepare run
 $Au    = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'
 $Ts    = 'HKLM:\System\CurrentControlSet\Control\Terminal Server'
 $script:Bad = 0
@@ -25,11 +25,6 @@ function Invoke-Tool($File, $Arguments, $Good) {
 }
 
 function Invoke-Prepare {
-    $msu = Get-ChildItem C:\Updates\*.msu -ErrorAction SilentlyContinue |
-        Sort-Object { [int]([regex]::Match($_.Name, '(?i)kb(\d+)').Groups[1].Value) } | Select-Object -Last 1
-    if (-not $msu) { Stop-Here 'no .msu file in C:\Updates' }
-    $kb = [regex]::Match($msu.Name, '(?i)kb\d+').Value.ToUpper()
-
     # Recovery environment into C:, its partition would stand between C: and space added later
     $rec = Get-Partition -DiskNumber 0 | Where-Object Type -eq 'Recovery'
     if ($rec) {
@@ -40,21 +35,13 @@ function Invoke-Prepare {
         Invoke-Tool reagentc.exe '/enable' @(0)
     }
 
-    # Cumulative update, the newest one in the folder. 3010: restart needed
-    Write-Host "Installing $($msu.Name), this takes a while"
-    if ([Environment]::OSVersion.Version.Build -ge 26100) {
-        Invoke-Tool dism.exe "/Online /Add-Package /PackagePath:`"$($msu.FullName)`" /NoRestart" @(0, 3010)
-    } else {
-        Invoke-Tool wusa.exe "`"$($msu.FullName)`" /quiet /norestart" @(0, 3010, 2359302)      # 2359302: installed already
-    }
-
     # No automatic updates, remote desktop on
     New-Item -Path $Au -Force | Out-Null
     Set-ItemProperty -Path $Au -Name NoAutoUpdate -Value 1 -Type DWord
     Set-ItemProperty -Path $Ts -Name fDenyTSConnections -Value 0
     Enable-NetFirewallRule -Group '@FirewallAPI.dll,-28752'      # Remote Desktop, in every display language
 
-    @{ Kb = $kb; Boot = Get-Boot } | ConvertTo-Json | Set-Content $State
+    @{ Boot = Get-Boot } | ConvertTo-Json | Set-Content $State
     Write-Host '== Done. Now restart the VM, then run this file with: check'
 }
 
@@ -63,7 +50,6 @@ function Invoke-Check {
     $s = Get-Content $State -Raw | ConvertFrom-Json
     if ($s.Boot -eq (Get-Boot)) { Stop-Here 'restart the VM first' }
     Test-Item 'VME Manager answers on 443'      { (Test-NetConnection $ManagerFqdn -Port 443 -WarningAction SilentlyContinue).TcpTestSucceeded }
-    Test-Item "update $($s.Kb) is installed"    { Get-HotFix -Id $s.Kb }
     Test-Item 'every device has a driver'       { -not (Get-PnpDevice -PresentOnly | Where-Object { $_.Status -ne 'OK' -and $_.InstanceId -notlike 'PCI\VEN_8086&DEV_2415*' }) }      # except the sound card of HVM, Windows has no driver for it
     Test-Item 'QEMU guest agent runs'           { (Get-Service QEMU-GA).Status -eq 'Running' }
     Test-Item 'no recovery partition'           { -not (Get-Partition -DiskNumber 0 | Where-Object Type -eq 'Recovery') }
@@ -77,7 +63,6 @@ function Invoke-Check {
 function Invoke-Seal {
     if ($env:SSH_CONNECTION -or $env:SESSIONNAME -like 'RDP*') { Stop-Here 'run seal on the console of the VME Manager, the IP address is removed' }
     Invoke-Check
-    Remove-Item C:\Updates -Recurse -Force -ErrorAction SilentlyContinue
     foreach ($n in (Get-NetAdapter -Physical).Name) {
         Remove-NetRoute -InterfaceAlias $n -Confirm:$false -ErrorAction SilentlyContinue
         Remove-NetIPAddress -InterfaceAlias $n -Confirm:$false -ErrorAction SilentlyContinue

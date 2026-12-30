@@ -21,11 +21,10 @@ Notes:
   delivered.
 - The VM must resolve `<VME_MANAGER_FQDN>` and reach it on 443/tcp. Without this the agent is not installed.
 - Import as Image turns the UEFI flag of the image off. Step 6 turns it on again.
-- The VM needs no internet access. The cumulative update is brought in as a file (step 3).
+- The VM needs no internet access.
 
 Prerequisites:
-- The Windows Server <YEAR> ISO and this month's cumulative update for Windows Server <YEAR> (`.msu`, Microsoft Update
-  Catalog), downloaded on a computer with internet access.
+- The Windows Server <YEAR> ISO.
 - Administration > Settings > Provisioning > Windows Settings > Administrator Password is set. The generated
   unattend.xml sets this password on the built-in Administrator and needs it for the agent installation.
 - Infrastructure > Clouds > the cloud > Edit > Advanced Options > Agent Install Mode is "Cloud Init / Unattend (when
@@ -78,9 +77,7 @@ Then on the instance page: Actions > Eject Disks, for both CDs.
 
 ## 3. Prepare the VM
 
-Copy the `.msu` file of the cumulative update into `C:\Updates` on the VM (from a file share). 2025: if the
-catalog lists more than one `.msu` for the update, copy all of them. Copy
-`scripts/prepare-windows.ps1` to `C:\` and write the name of the VME Manager into `$ManagerFqdn` at the top of the
+Copy `scripts/prepare-windows.ps1` to `C:\` on the VM (from a file share) and write the name of the VME Manager into `$ManagerFqdn` at the top of the
 file. In an elevated PowerShell:
 
 ```powershell
@@ -92,7 +89,6 @@ powershell -ExecutionPolicy Bypass -File C:\prepare-windows.ps1 check
 `prepare`:
 - moves the recovery environment into C: and deletes the recovery partition. Setup places it after C:, where it would
   stand between C: and any space added later
-- installs the newest cumulative update in `C:\Updates`
 - turns the automatic updates off and remote desktop on
 
 The firewall stays on.
@@ -107,7 +103,7 @@ On the console of the VME Manager (the IP address is removed), in an elevated Po
 powershell -ExecutionPolicy Bypass -File C:\prepare-windows.ps1 seal
 ```
 
-`seal` runs the checks again, removes `C:\Updates` and the IP address, runs sysprep (`/generalize /oobe /quit`) and
+`seal` runs the checks again, removes the IP address, runs sysprep (`/generalize /oobe /quit`) and
 removes itself. No answer file is given to sysprep, the VME Manager supplies one at provisioning.
 
 Close the console. On the instance page: Actions > Stop Server. Do not shut the VM down from inside the guest and do
@@ -177,5 +173,5 @@ The generated answer file stays on the VM as `C:\Windows\Panther\unattend.xml`. 
 so remove it as part of hardening.
 
 VMs built from this image do not update themselves, so plan patching in a maintenance window. To update the
-image, create a VM from it, copy the new `.msu` into `C:\Updates`, repeat steps 3 to 7, and delete the old image
+image, create a VM from it, install the cumulative update on it, repeat steps 3 to 7, and delete the old image
 only after the new one passes the acceptance test.

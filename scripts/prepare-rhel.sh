@@ -2,7 +2,7 @@
 # Prepare a RHEL 8, 9 or 10 template VM for HVM. Install the VM and set the temporary IP first (steps 1 and 2 of
 # the procedure), fill in the setting below, copy this file to your home directory on the VM
 # (not to /tmp, a restart empties it) and run it there:
-#   sudo bash prepare-rhel.sh prepare    packages, cloud-init, disk growth, mount options, updates. Then restart the VM
+#   sudo bash prepare-rhel.sh prepare    packages, cloud-init, disk growth, mount options, background updates off. Then restart the VM
 #   sudo bash prepare-rhel.sh check      only the checks, changes nothing
 #   sudo bash prepare-rhel.sh seal       checks, then removes the IP, host keys and machine ID (and this file).
 #                                       Then Actions > Stop Server in the VME Manager. Do not start the VM again
@@ -33,7 +33,6 @@ PY=/usr/libexec/platform-python; [ -x $PY ] || PY=python3      # RHEL 8 has no p
 
 prepare() {
   mkdir -p $C
-  dnf -y update
   dnf -y install cloud-init cloud-utils-growpart qemu-guest-agent $(command -v curl >/dev/null || echo curl)
   systemctl enable qemu-guest-agent
   systemctl start qemu-guest-agent

@@ -30,7 +30,7 @@ Each script has one setting, the name of the VME Manager at the top of the file,
 
 | Mode | What it does |
 |---|---|
-| `prepare` | Updates the system and installs what the image needs, sets up cloud-init (Linux) or the recovery partition and the cumulative update (Windows), then runs the checks |
+| `prepare` | Installs what the image needs and sets up cloud-init (Linux), or removes the recovery partition and sets Windows up (Windows). It does not update the operating system |
 | `check` | Runs the checks and changes nothing |
 | `seal` | Runs the checks again and stops if one fails. Otherwise it removes the IP configuration, host keys and machine ID (Linux) or runs sysprep (Windows), and deletes itself |
 
@@ -43,7 +43,8 @@ systems.
 
 ## Tested
 
-Tested on VME Manager 9.0.2 (HVM cluster of layout 1.3) and on 9.1.
+Tested on VME Manager 9.0.2 (HVM cluster of layout 1.3) and on 9.1. In these tests `prepare` also updated the operating
+system; that step was removed on 2026-12-30.
 
 | System | Script on a VM | Image and a new VM from it |
 |---|---|---|

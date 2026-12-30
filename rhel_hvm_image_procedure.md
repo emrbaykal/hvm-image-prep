@@ -80,7 +80,7 @@ sudo bash prepare-rhel.sh check
 ```
 
 `prepare`:
-- updates the packages and installs cloud-init, cloud-utils-growpart, qemu-guest-agent and curl
+- installs cloud-init, cloud-utils-growpart, qemu-guest-agent and curl
 - cloud-init: data source NoCloud (the VME Manager), no package run at the first boot of a new VM. On the template VM
   cloud-init stays off until `seal`: at a restart it would remove the IP address
 - `/` on LVM: a service grows the volume group into new disk space at every boot, the volumes keep their size.
@@ -164,5 +164,5 @@ sudo lvextend -r -L +10G /dev/vg0/var_log         # or root, home, tmp
 xfs cannot be shrunk, so add space in small steps.
 
 VMs built from this image do not update themselves, so plan patching in a maintenance window. To update the
-image, create a VM from it, repeat steps 3 to 7, and delete the old image only after the new one passes the
+image, create a VM from it, update its packages, repeat steps 3 to 7, and delete the old image only after the new one passes the
 acceptance test.

@@ -88,7 +88,7 @@ sudo bash prepare-ubuntu.sh check
 ```
 
 `prepare`:
-- updates the packages and installs cloud-init, curl and qemu-guest-agent
+- installs cloud-init, curl and qemu-guest-agent
 - cloud-init: data source NoCloud (the VME Manager), no package run at the first boot of a new VM, new VMs keep the
   repositories of the template VM
 - `/` on LVM: a service grows the volume group into new disk space at every boot, the volumes keep their size.
@@ -167,5 +167,5 @@ sudo lvextend -r -L +10G /dev/vg0/lv_varlog     # or lv_root, lv_home, lv_tmp
 ```
 
 VMs built from this image do not update themselves, so plan patching in a maintenance window. To update the
-image, create a VM from it, repeat steps 3 to 7, and delete the old image only after the new one passes the
+image, create a VM from it, update its packages, repeat steps 3 to 7, and delete the old image only after the new one passes the
 acceptance test.
